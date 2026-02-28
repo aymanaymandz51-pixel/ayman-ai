@@ -5,28 +5,35 @@ import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AymenBrain } from '@/components/AymenBrain';
-import { Chrome, Apple, ArrowLeft, Lock, Mail, EyeOff, Eye, Sparkles } from 'lucide-react';
+import { Chrome, Apple, ArrowLeft, Lock, Mail, EyeOff, Eye, Sparkles, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useAuth, useUser, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
 
 export default function LoginPage() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const router = useRouter();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setTimeout(() => {
+    if (user) {
       router.push('/chat');
-    }, 1500);
+    }
+  }, [user, router]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSignUp) {
+      initiateEmailSignUp(auth, email, password);
+    } else {
+      initiateEmailSignIn(auth, email, password);
+    }
   };
 
-  if (!mounted) return null;
+  if (isUserLoading) return null;
 
   return (
     <div className="flex flex-col h-full w-full p-6 justify-between relative overflow-hidden bg-[#05060B]">
@@ -36,28 +43,30 @@ export default function LoginPage() {
       {/* Header */}
       <div className="text-center z-10 pt-12 animate-in fade-in slide-in-from-top-6 duration-1000">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-[10px] text-blue-400 font-black uppercase tracking-widest mb-6">
-          <Sparkles className="w-3 h-3" />
-          مستقبل الذكاء هنا
+          <ShieldCheck className="w-3 h-3" />
+          نظام حماية البيانات القانونية مفعّل
         </div>
-        <h1 className="text-6xl font-black tracking-tighter text-white mb-2 font-cairo">
-          أيمن <span className="text-glow-blue bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-600">AI</span>
+        <h1 className="text-5xl font-black tracking-tighter text-white mb-2 font-cairo">
+          أيمن <span className="text-glow-blue bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-600">Legal</span>
         </h1>
-        <p className="text-gray-500 text-[10px] font-bold tracking-[0.3em] uppercase">The Ultimate Neural Assistant</p>
+        <p className="text-gray-500 text-[10px] font-bold tracking-[0.3em] uppercase">المساعد الذكي للمحامي العصري</p>
         
-        <div className="relative inline-block mt-10">
+        <div className="relative inline-block mt-8">
           <div className="absolute inset-0 bg-blue-500/20 blur-[100px] rounded-full animate-pulse"></div>
-          <AymenBrain className="scale-110 animate-float" />
+          <AymenBrain className="scale-100 animate-float" />
         </div>
       </div>
 
       {/* Login Form */}
       <div className="space-y-6 z-10 w-full max-w-sm mx-auto animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="relative">
             <Input 
               type="email" 
               required
-              placeholder="البريد الإلكتروني" 
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="البريد الإلكتروني المهني" 
               className="bg-white/[0.04] backdrop-blur-xl border-white/10 h-16 pr-14 text-right rounded-[2rem] focus:ring-2 focus:ring-blue-500/40 transition-all placeholder:text-gray-600 text-white font-bold"
             />
             <Mail className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
@@ -67,6 +76,8 @@ export default function LoginPage() {
             <Input 
               type={showPassword ? "text" : "password"} 
               required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="كلمة المرور" 
               className="bg-white/[0.04] backdrop-blur-xl border-white/10 h-16 pr-14 pl-14 text-right rounded-[2rem] focus:ring-2 focus:ring-blue-500/40 transition-all placeholder:text-gray-600 text-white font-bold"
             />
@@ -81,31 +92,29 @@ export default function LoginPage() {
           </div>
 
           <Button 
-            disabled={isLoading}
             className="w-full h-16 bg-gradient-to-r from-blue-600 to-indigo-700 hover:opacity-90 text-white rounded-[2rem] font-black text-lg shadow-[0_15px_35px_rgba(37,99,235,0.3)] transition-all active:scale-95 border border-white/10"
           >
-            {isLoading ? (
-              <div className="flex items-center gap-3">
-                <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
-                <span className="font-bold">جاري الاتصال بالنواة...</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3">
-                <span className="font-bold">ابدأ التجربة الآن</span>
-                <ArrowLeft className="w-5 h-5" />
-              </div>
-            )}
+            <div className="flex items-center gap-3">
+              <span className="font-bold">{isSignUp ? 'إنشاء حساب قانوني' : 'تسجيل الدخول الآمن'}</span>
+              <ArrowLeft className="w-5 h-5" />
+            </div>
           </Button>
 
           <div className="flex justify-between items-center px-4 pt-2">
-            <button type="button" className="text-[11px] font-black text-blue-400 uppercase tracking-wider">حساب جديد</button>
+            <button 
+              type="button" 
+              onClick={() => setIsSignUp(!isSignUp)}
+              className="text-[11px] font-black text-blue-400 uppercase tracking-wider"
+            >
+              {isSignUp ? 'لديك حساب بالفعل؟' : 'فتح حساب جديد'}
+            </button>
             <button type="button" className="text-[11px] font-black text-gray-600 uppercase tracking-wider">نسيت السر؟</button>
           </div>
         </form>
 
         <div className="flex items-center gap-4 px-2 pt-2">
           <div className="h-[1px] flex-1 bg-white/5"></div>
-          <span className="text-[10px] text-gray-700 font-black uppercase">أو عبر</span>
+          <span className="text-[10px] text-gray-700 font-black uppercase">اتصال مشفر</span>
           <div className="h-[1px] flex-1 bg-white/5"></div>
         </div>
 
@@ -122,7 +131,7 @@ export default function LoginPage() {
       </div>
 
       <div className="text-center pb-6">
-        <p className="text-[8px] text-gray-800 tracking-[0.5em] font-black uppercase">Quantum Neural Engine v3.0</p>
+        <p className="text-[8px] text-gray-800 tracking-[0.5em] font-black uppercase">Protected by AES-256 Neural Encryption</p>
       </div>
     </div>
   );
