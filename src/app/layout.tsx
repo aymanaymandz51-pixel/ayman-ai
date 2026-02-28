@@ -14,19 +14,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="ar" dir="rtl" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased selection:bg-neon-blue/30 overflow-hidden">
-        <main className="relative h-screen w-screen flex flex-col items-center justify-center p-0 md:p-10">
-          {/* Mobile Frame Container (Simulating iPhone Mockup Perspective) */}
-          <div className="relative w-full h-full max-w-[420px] max-h-[850px] shadow-[0_0_100px_rgba(102,153,255,0.15)] rounded-[3rem] border-[8px] border-zinc-900 overflow-hidden bg-neon-dark">
-             {/* Metallic reflection overlay */}
-            <div className="absolute inset-0 pointer-events-none border-[1px] border-white/10 rounded-[2.5rem] z-50"></div>
-            {children}
+      <body className="font-cairo antialiased selection:bg-blue-500/30 overflow-hidden bg-black">
+        <main className="relative h-screen w-screen flex items-center justify-center p-0 sm:p-4 md:p-8">
+          {/* Mobile-Centric Container */}
+          <div className="relative w-full h-full sm:max-w-[420px] sm:max-h-[880px] sm:rounded-[3.5rem] sm:border-[12px] border-zinc-900 shadow-[0_0_100px_rgba(59,130,246,0.1)] overflow-hidden bg-[#05060B] flex flex-col">
+            {/* Notch Simulation for Desktop Demo */}
+            <div className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-zinc-900 rounded-b-3xl z-50"></div>
+            
+            {/* Content Area */}
+            <div className="flex-1 relative flex flex-col overflow-hidden">
+              {children}
+            </div>
+            
+            {/* Mobile Home Indicator Simulation */}
+            <div className="hidden sm:block absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1.5 bg-zinc-800 rounded-full z-50"></div>
           </div>
         </main>
         <Toaster />

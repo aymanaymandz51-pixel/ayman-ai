@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -32,9 +33,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#05060B] text-foreground font-body;
-    background: radial-gradient(circle at 50% -20%, #151a2e 0%, #05060b 100%);
-    min-height: 100vh;
+    @apply bg-black text-foreground antialiased;
+    font-family: 'Cairo', 'Space Grotesk', sans-serif;
   }
 }
 
@@ -42,43 +42,35 @@
   .glass-panel {
     @apply bg-white/[0.03] backdrop-blur-3xl border border-white/5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)];
   }
-  .neon-blue-glow {
-    box-shadow: 0 0 30px -5px rgba(102, 153, 255, 0.4);
-  }
   .text-glow-blue {
-    text-shadow: 0 0 20px rgba(102, 153, 255, 0.6);
+    text-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
   }
-  .neural-border {
-    @apply relative overflow-hidden;
-  }
-  .neural-border::after {
-    content: '';
-    @apply absolute inset-0 border border-white/5 rounded-[inherit] pointer-events-none;
+  .font-cairo {
+    font-family: 'Cairo', sans-serif;
   }
 }
 
-/* Custom Scrollbar Neural Style */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 3px;
 }
 ::-webkit-scrollbar-track {
   @apply bg-transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-blue-500/20 rounded-full hover:bg-blue-500/40 transition-colors;
+  @apply bg-blue-500/20 rounded-full;
 }
 
-@keyframes scanline {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
+/* Disable blue highlight on mobile tap */
+* {
+  -webkit-tap-highlight-color: transparent;
 }
 
-.scanline-effect {
-  @apply relative overflow-hidden;
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
 }
 
-.scanline-effect::before {
-  content: "";
-  @apply absolute inset-0 bg-gradient-to-b from-transparent via-blue-500/5 to-transparent h-1/2 pointer-events-none;
-  animation: scanline 4s linear infinite;
+.animate-float {
+  animation: float 6s infinite ease-in-out;
 }
