@@ -4,7 +4,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { Mic, Send, Settings, Bot, Sparkles, FileText, Languages, BarChart3, Trash2, Zap, Save, History } from 'lucide-react';
+import { Mic, Send, Settings, Bot, Sparkles, FileText, Languages, BarChart3, Trash2, Zap, Save, History as HistoryIcon, ChevronLeft } from 'lucide-react';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AymenBrain } from '@/components/AymenBrain';
 import { aiChatAssistant } from '@/ai/flows/ai-chat-assistant-flow';
@@ -16,7 +16,7 @@ import { toast } from '@/hooks/use-toast';
 const QUICK_ACTIONS = [
   { id: 'content', label: 'كتابة محتوى', icon: FileText, color: 'text-blue-400', prompt: 'اكتب لي محتوى إبداعي عن ' },
   { id: 'data', label: 'تحليل بيانات', icon: BarChart3, color: 'text-purple-400', prompt: 'قم بتحليل هذه المعلومات: ' },
-  { id: 'summarize', label: 'تلخيص سريع', icon: Zap, color: 'text-yellow-400', prompt: 'لخص لي هذا النص باختصار: ' },
+  { id: 'summarize', label: 'تلخيص سريع', icon: Zap, color: 'text-yellow-400', prompt: 'لخص لي هذا نص باختصار: ' },
   { id: 'translate', label: 'ترجمة فورية', icon: Languages, color: 'text-emerald-400', prompt: 'ترجم النص التالي للعربية: ' },
 ];
 
@@ -70,12 +70,28 @@ export default function ChatPage() {
   };
 
   const handleSaveChat = () => {
-    if (messages.length === 0) return;
-    // In a real app, this would use Firestore. For now, we'll simulate it.
-    localStorage.setItem('aymen_saved_chat', JSON.stringify(messages));
+    if (messages.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "خطأ",
+        description: "لا توجد محادثة لحفظها.",
+      });
+      return;
+    }
+    
+    const savedChats = JSON.parse(localStorage.getItem('aymen_saved_chats') || '[]');
+    const newChat = {
+      id: Date.now(),
+      date: new Date().toLocaleString('ar-EG'),
+      preview: messages[0].content.substring(0, 40) + "...",
+      messages: messages
+    };
+    
+    localStorage.setItem('aymen_saved_chats', JSON.stringify([newChat, ...savedChats]));
+    
     toast({
-      title: "تم الحفظ",
-      description: "تم حفظ المحادثة بنجاح في سجلاتك.",
+      title: "تم الحفظ بنجاح",
+      description: "يمكنك العودة للمحادثة من صفحة السجل.",
     });
   };
 
@@ -90,27 +106,38 @@ export default function ChatPage() {
 
       {/* Header */}
       <div className="p-6 flex items-center justify-between z-20 glass-panel border-none border-b border-white/5 rounded-b-[2.5rem]">
-        <Link href="/settings">
-          <Settings className="w-5 h-5 text-gray-400 hover:text-white transition-colors" />
-        </Link>
+        <div className="flex gap-2">
+           <Link href="/settings">
+            <div className="w-10 h-10 rounded-xl glass-panel flex items-center justify-center border-none hover:bg-white/10 transition-colors">
+              <Settings className="w-5 h-5 text-gray-400" />
+            </div>
+          </Link>
+          <Link href="/history">
+            <div className="w-10 h-10 rounded-xl glass-panel flex items-center justify-center border-none hover:bg-blue-500/10 transition-colors group">
+              <HistoryIcon className="w-5 h-5 text-gray-400 group-hover:text-blue-400 transition-colors" />
+            </div>
+          </Link>
+        </div>
+
         <div className="flex flex-col items-center">
           <h2 className="text-xl font-bold tracking-tight text-glow-blue leading-none">أيمن AI</h2>
-          <span className="text-[10px] text-blue-400 font-medium mt-1">المعالج الذكي نشط</span>
+          <span className="text-[10px] text-blue-400 font-medium mt-1">الذكاء الفائق نشط</span>
         </div>
+
         <div className="flex gap-2">
           <button 
             onClick={handleSaveChat}
-            className="w-9 h-9 rounded-xl glass-panel flex items-center justify-center border-none hover:bg-blue-500/10 transition-colors group"
-            title="حفظ المحادثة"
+            className="w-10 h-10 rounded-xl glass-panel flex items-center justify-center border-none hover:bg-emerald-500/10 transition-colors group"
+            title="حفظ"
           >
-            <Save className="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors" />
+            <Save className="w-5 h-5 text-gray-400 group-hover:text-emerald-400 transition-colors" />
           </button>
           <button 
             onClick={clearChat}
-            className="w-9 h-9 rounded-xl glass-panel flex items-center justify-center border-none hover:bg-red-500/10 transition-colors group"
+            className="w-10 h-10 rounded-xl glass-panel flex items-center justify-center border-none hover:bg-red-500/10 transition-colors group"
             title="مسح"
           >
-            <Trash2 className="w-4 h-4 text-gray-400 group-hover:text-red-400 transition-colors" />
+            <Trash2 className="w-5 h-5 text-gray-400 group-hover:text-red-400 transition-colors" />
           </button>
         </div>
       </div>
@@ -125,10 +152,10 @@ export default function ChatPage() {
             </div>
             <div className="space-y-2">
               <h3 className="text-2xl font-bold text-white">
-                أهلاً بك في المستقبل
+                أهلاً بك، كيف أخدمك؟
               </h3>
               <p className="text-sm text-gray-400 px-12 leading-relaxed">
-                أنا مساعدك الذكي المتطور. كيف يمكنني تسريع إنتاجيتك اليوم؟
+                استخدم الأدوات السريعة بالأسفل أو ابدأ محادثة جديدة معي الآن.
               </p>
             </div>
           </div>
