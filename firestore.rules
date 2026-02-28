@@ -1,0 +1,142 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FIRESTORE SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy: 
+     * This ruleset implements a "Strict User-Ownership" model designed for a legal application (Aymen AI). 
+     * The primary objective is 100% data isolation, ensuring lawyers can only access their own 
+     * clients, cases, and chat histories.
+     *
+     * Data Structure:
+     * The database follows a hierarchical, path-based ownership structure. All sensitive user data 
+     * is nested under `/users/{userId}/`. This allows for efficient "Authorization Independence," 
+     * where the path itself acts as the primary security barrier.
+     *
+     * Key Security Decisions:
+     * 1. Path-Based Authorization: Access to any sub-resource is contingent on the authenticated 
+     *    user's UID matching the {userId} wildcard in the path.
+     * 2. Denormalization for Integrity: To prevent "data leaking" between accounts, critical fields 
+     *    like 'userId' or 'uploaderId' are cross-referenced against the path variables during creation.
+     * 3. Global Read-Only Tools: QuickActionPrompts are stored in a top-level collection and are 
+     *    read-only for all authenticated users to provide shared AI tools.
+     * 4. Prototyping Flexibility: While authorization is strictly enforced, the rules allow for 
+     *    flexible data shapes to support rapid iteration of the legal toolset.
+     * 5. No User Listing: Users cannot list the top-level /users collection to ensure privacy.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Combined ownership and existence check for updates and deletes
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for the primary User profile. Allows self-creation and owner-only access.
+     * @path /users/{userId}
+     * @allow (create) request.auth.uid matches userId
+     * @deny (list) any user attempting to list all registered users
+     * @principle Validates that the user's internal ID matches their authentication UID.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Strict privacy: do not allow listing users
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Personalized app settings (theme, UI preferences).
+       * @path /users/{userId}/userSettings/{settingId}
+       * @allow (get) the owner of the parent user profile
+       * @deny (update) changing the userId field to attempt to move settings to another user
+       * @principle Path-based ownership with relational integrity check.
+       */
+      match /userSettings/{settingId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Private AI conversation sessions.
+       * @path /users/{userId}/chatSessions/{chatSessionId}
+       * @allow (list) the lawyer viewing their own conversation history
+       * @deny (create) creating a session where the internal userId field doesn't match the path
+       * @principle Ensures AI interactions remain private to the initiating lawyer.
+       */
+      match /chatSessions/{chatSessionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Individual messages within a session.
+         * @path /users/{userId}/chatSessions/{chatSessionId}/chatMessages/{messageId}
+         * @allow (create) sending a new message to an owned session
+         * @principle Deeply nested path-based ownership.
+         */
+        match /chatMessages/{messageId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Management of legal cases and client data.
+       * @path /users/{userId}/legalCases/{caseId}
+       * @allow (create) a lawyer starting a new case file
+       * @deny (delete) a user attempting to delete a case they do not own
+       * @principle Authorization Independence: Rules rely on the UID in the path.
+       */
+      match /legalCases/{caseId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Sensitive legal documents uploaded for a specific case.
+         * @path /users/{userId}/legalCases/{caseId}/caseDocuments/{documentId}
+         * @allow (get) the lawyer accessing evidence or contracts for their case
+         * @principle Restricts document access to the lawyer managing the case.
+         */
+        match /caseDocuments/{documentId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.uploaderId == userId;
+          allow update: if isExistingOwner(userId) && request.resource.data.uploaderId == resource.data.uploaderId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+
+    /**
+     * @description Global AI prompt templates and legal tools.
+     * @path /quickActionPrompts/{promptId}
+     * @allow (list) any signed-in user fetching the available tools
+     * @deny (write) any standard user attempting to modify global app tools
+     * @principle Public Read (Authenticated) with restricted writes for shared global data.
+     */
+    match /quickActionPrompts/{promptId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false; // System-managed/Admin-only via Cloud Functions or Console
+    }
+  }
+}
