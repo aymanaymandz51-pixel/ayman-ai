@@ -1,0 +1,11 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "ai-brain-hologram",
+      "description": "Futuristic AI brain hologram with neon blue and purple glowing circuits",
+      "imageUrl": "https://picsum.photos/seed/ai-brain/600/600",
+      "imageHint": "AI brain hologram neon"
+    }
+  ]
+}
