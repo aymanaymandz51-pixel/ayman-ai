@@ -7,7 +7,8 @@ import {
   ChevronLeft, Plus, Cpu, Globe, Code, Search, Lightbulb, 
   Mail, Shield, Terminal, LayoutGrid, X, Rocket, Palette, 
   Megaphone, GraduationCap, HeartPulse, Plane, BookOpen,
-  Laptop, Database, PenTool, Share2, Headphones, Video
+  Laptop, Database, PenTool, Share2, Headphones, Video,
+  Briefcase, UserCheck
 } from 'lucide-react';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AymenBrain } from '@/components/AymenBrain';
