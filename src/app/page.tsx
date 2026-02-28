@@ -2,114 +2,115 @@
 "use client";
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AymenBrain } from '@/components/AymenBrain';
-import { Chrome, Apple, ArrowRight, Lock, Mail } from 'lucide-react';
+import { Chrome, Apple, ArrowRight, Lock, Mail, EyeOff, Eye } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate navigation
+    // Simulate login for MVP
     setTimeout(() => {
-      window.location.href = '/chat';
-    }, 800);
+      router.push('/chat');
+    }, 1200);
   };
 
   return (
-    <div className="flex flex-col h-full w-full p-8 justify-between relative overflow-hidden">
-      {/* Decorative background elements */}
-      <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-neon-blue/10 blur-[100px] rounded-full animate-pulse"></div>
-      <div className="absolute bottom-[10%] left-[-10%] w-64 h-64 bg-neon-purple/10 blur-[100px] rounded-full animate-pulse delay-700"></div>
+    <div className="flex flex-col h-full w-full p-8 justify-around relative overflow-hidden bg-[#0A0B14]">
+      {/* Dynamic Background Effects */}
+      <div className="absolute top-[-20%] left-[-20%] w-[150%] h-[150%] bg-[radial-gradient(circle_at_center,_rgba(102,153,255,0.05)_0%,_transparent_70%)] pointer-events-none"></div>
+      <div className="absolute bottom-0 inset-x-0 h-1/2 bg-gradient-to-t from-blue-900/10 to-transparent"></div>
 
-      <div className="mt-16 text-center z-10">
-        <div className="inline-block relative">
-          <AymenBrain className="mb-6 scale-110" />
-          <div className="absolute inset-0 bg-neon-blue/20 blur-3xl rounded-full -z-10 animate-glow-pulse"></div>
-        </div>
-        <h1 className="text-4xl font-extrabold tracking-tight text-glow-blue bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60">
-          أيمن AI
+      {/* Header / Logo Section */}
+      <div className="text-center z-10 space-y-4">
+        <h1 className="text-4xl font-light tracking-[0.2em] text-white">
+          Aymen <span className="font-bold text-glow-blue">AI</span>
         </h1>
-        <p className="text-muted-foreground text-xs mt-2 tracking-[0.2em] uppercase">مستقبلك يبدأ هنا</p>
+        <div className="relative inline-block mt-4">
+          <div className="absolute inset-0 bg-blue-500/20 blur-[80px] rounded-full animate-pulse"></div>
+          <AymenBrain className="scale-125 drop-shadow-[0_0_30px_rgba(102,153,255,0.3)]" />
+        </div>
       </div>
 
-      <div className="space-y-6 z-10">
+      {/* Form Section */}
+      <div className="space-y-8 z-10 w-full max-w-sm mx-auto">
         <form onSubmit={handleLogin} className="space-y-4">
-          <div className="space-y-1.5">
-            <div className="relative group">
-              <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-neon-blue transition-colors">
-                <Mail className="w-4 h-4" />
-              </div>
-              <Input 
-                type="email" 
-                required
-                placeholder="البريد الإلكتروني" 
-                className="glass-panel border-white/5 bg-white/5 h-14 pr-12 rounded-2xl focus:ring-neon-blue focus:border-neon-blue/50 text-right transition-all"
-              />
-            </div>
+          <div className="relative group">
+            <Input 
+              type="email" 
+              required
+              placeholder="البريد الإلكتروني" 
+              className="bg-white/5 border-white/10 h-14 pr-12 text-right rounded-2xl focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-gray-500"
+            />
+            <Mail className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-400 transition-colors" />
           </div>
           
-          <div className="space-y-1.5">
-            <div className="relative group">
-              <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-neon-blue transition-colors">
-                <Lock className="w-4 h-4" />
-              </div>
-              <Input 
-                type="password" 
-                required
-                placeholder="كلمة المرور" 
-                className="glass-panel border-white/5 bg-white/5 h-14 pr-12 rounded-2xl focus:ring-neon-blue focus:border-neon-blue/50 text-right transition-all"
-              />
-            </div>
-            <div className="flex justify-end px-2">
-              <button type="button" className="text-[11px] text-muted-foreground hover:text-neon-blue transition-colors">نسيت كلمة المرور؟</button>
-            </div>
+          <div className="relative group">
+            <Input 
+              type={showPassword ? "text" : "password"} 
+              required
+              placeholder="كلمة المرور" 
+              className="bg-white/5 border-white/10 h-14 pr-12 pl-12 text-right rounded-2xl focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-gray-500"
+            />
+            <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-400 transition-colors" />
+            <button 
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
+            >
+              {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+            </button>
           </div>
 
           <Button 
             disabled={isLoading}
-            className="w-full h-14 bg-neon-blue hover:bg-neon-blue/80 text-white rounded-2xl neon-blue-glow border-none transition-all duration-300 font-bold text-lg group"
+            className="w-full h-14 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-2xl font-bold text-lg shadow-[0_0_20px_rgba(37,99,235,0.4)] transition-all active:scale-95"
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                <span>جاري الدخول...</span>
+                <span>جاري تسجيل الدخول...</span>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                <span>دخول</span>
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </div>
+              "تسجيل الدخول"
             )}
           </Button>
+
+          <div className="flex justify-between items-center px-2">
+            <button type="button" className="text-xs text-blue-400 hover:underline">إنشاء حساب جديد</button>
+            <button type="button" className="text-xs text-gray-400 hover:text-white">نسيت كلمة المرور؟</button>
+          </div>
         </form>
 
-        <div className="flex items-center gap-4 py-2">
-          <div className="h-[1px] flex-1 bg-white/5"></div>
-          <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium">أو المتابعة عبر</span>
-          <div className="h-[1px] flex-1 bg-white/5"></div>
+        {/* Divider */}
+        <div className="relative flex items-center gap-4 py-2">
+          <div className="h-[1px] flex-1 bg-white/10"></div>
+          <span className="text-[10px] text-gray-500 uppercase tracking-widest">OR</span>
+          <div className="h-[1px] flex-1 bg-white/10"></div>
         </div>
 
-        <div className="flex gap-4">
-          <Button variant="outline" className="flex-1 glass-panel border-white/10 h-14 rounded-2xl hover:bg-white/10 active:scale-95 transition-all">
-            <Chrome className="w-5 h-5 text-red-400" />
+        {/* Social Login */}
+        <div className="space-y-3">
+          <Button variant="outline" className="w-full h-12 bg-white/5 border-white/10 rounded-2xl hover:bg-white/10 text-gray-300 flex items-center justify-center gap-3">
+            <Chrome className="w-4 h-4" />
+            <span>تسجيل الدخول باستخدام Google</span>
           </Button>
-          <Button variant="outline" className="flex-1 glass-panel border-white/10 h-14 rounded-2xl hover:bg-white/10 active:scale-95 transition-all">
-            <Apple className="w-5 h-5" />
+          <Button variant="outline" className="w-full h-12 bg-white/5 border-white/10 rounded-2xl hover:bg-white/10 text-gray-300 flex items-center justify-center gap-3">
+            <Apple className="w-4 h-4" />
+            <span>تسجيل الدخول باستخدام Apple</span>
           </Button>
-        </div>
-
-        <div className="text-center pt-2">
-          <p className="text-xs text-muted-foreground">ليس لديك حساب؟ <button className="font-bold text-white hover:text-neon-blue transition-colors underline-offset-4 hover:underline">سجل الآن</button></p>
         </div>
       </div>
 
-      <div className="pb-4 text-center">
-        <p className="text-[9px] text-muted-foreground/40 font-medium tracking-tighter uppercase">Developed by Future Intelligence Systems • v1.1.0</p>
+      <div className="text-center">
+        <p className="text-[10px] text-gray-600 tracking-widest uppercase">Developed by Future Systems v2.0</p>
       </div>
     </div>
   );
