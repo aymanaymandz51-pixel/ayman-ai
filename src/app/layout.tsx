@@ -1,12 +1,12 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { MobileNav } from '@/components/MobileNav';
 
 export const metadata: Metadata = {
-  title: 'أيمن AI - المساعد القانوني الذكي',
-  description: 'منصة ذكاء اصطناعي متطورة للمحامين مع حماية كاملة للبيانات',
+  title: 'أيمن AI - المنصة القانونية المتكاملة',
+  description: 'نظام ذكاء اصطناعي مشفر لإدارة المكاتب القانونية وصياغة العقود',
 };
 
 export default function RootLayout({
@@ -30,10 +30,13 @@ export default function RootLayout({
               <div className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-zinc-900 rounded-b-3xl z-50"></div>
               
               {/* Content Area */}
-              <div className="flex-1 relative flex flex-col overflow-hidden">
+              <div className="flex-1 relative flex flex-col overflow-hidden pb-20">
                 {children}
               </div>
               
+              {/* Mobile Bottom Navigation */}
+              <MobileNav />
+
               {/* Mobile Home Indicator Simulation */}
               <div className="hidden sm:block absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1.5 bg-zinc-800 rounded-full z-50"></div>
             </div>
