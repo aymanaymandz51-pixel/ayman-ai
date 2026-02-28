@@ -1,30 +1,29 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 220 25% 6%;
+    --background: 230 35% 4%;
     --foreground: 210 40% 98%;
-    --card: 220 25% 10%;
+    --card: 230 35% 8%;
     --card-foreground: 210 40% 98%;
-    --popover: 220 25% 8%;
+    --popover: 230 35% 6%;
     --popover-foreground: 210 40% 98%;
     --primary: 217 100% 70%;
     --primary-foreground: 222 47% 11%;
     --secondary: 250 89% 60%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 19% 20%;
+    --muted: 217 19% 15%;
     --muted-foreground: 215 20% 55%;
     --accent: 217 100% 70%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 19% 20%;
-    --input: 217 19% 20%;
+    --border: 217 19% 15%;
+    --input: 217 19% 15%;
     --ring: 224 76% 48%;
-    --radius: 1.25rem;
+    --radius: 1.5rem;
   }
 }
 
@@ -33,37 +32,53 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
-    background: radial-gradient(circle at 50% 0%, #1a1f2e 0%, #050505 100%);
+    @apply bg-[#05060B] text-foreground font-body;
+    background: radial-gradient(circle at 50% -20%, #151a2e 0%, #05060b 100%);
     min-height: 100vh;
   }
 }
 
 @layer components {
   .glass-panel {
-    @apply bg-white/[0.03] backdrop-blur-2xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.37)];
+    @apply bg-white/[0.03] backdrop-blur-3xl border border-white/5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)];
   }
   .neon-blue-glow {
-    box-shadow: 0 10px 30px -10px rgba(102, 153, 255, 0.5), 0 0 10px rgba(102, 153, 255, 0.2);
-  }
-  .neon-purple-glow {
-    box-shadow: 0 10px 30px -10px rgba(92, 61, 245, 0.5), 0 0 10px rgba(92, 61, 245, 0.2);
+    box-shadow: 0 0 30px -5px rgba(102, 153, 255, 0.4);
   }
   .text-glow-blue {
-    text-shadow: 0 0 15px rgba(102, 153, 255, 0.5);
+    text-shadow: 0 0 20px rgba(102, 153, 255, 0.6);
+  }
+  .neural-border {
+    @apply relative overflow-hidden;
+  }
+  .neural-border::after {
+    content: '';
+    @apply absolute inset-0 border border-white/5 rounded-[inherit] pointer-events-none;
   }
 }
 
-/* Custom Scrollbar */
+/* Custom Scrollbar Neural Style */
 ::-webkit-scrollbar {
-  width: 5px;
+  width: 4px;
 }
 ::-webkit-scrollbar-track {
   @apply bg-transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-white/10 rounded-full;
+  @apply bg-blue-500/20 rounded-full hover:bg-blue-500/40 transition-colors;
 }
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-white/20;
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+.scanline-effect {
+  @apply relative overflow-hidden;
+}
+
+.scanline-effect::before {
+  content: "";
+  @apply absolute inset-0 bg-gradient-to-b from-transparent via-blue-500/5 to-transparent h-1/2 pointer-events-none;
+  animation: scanline 4s linear infinite;
 }
